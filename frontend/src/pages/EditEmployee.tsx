@@ -65,8 +65,8 @@ function EditEmployee() {
             email: formData.email,
             date_joined: formData.date_joined.slice(0, 10),
             section_id: formData.section_id,
-            position: formData.position,
-            employee_type: formData.employee_type
+            position: formData.position?.trim() || null,
+            employee_type: formData.employee_type?.trim() || null
         };
 
         try {

@@ -1,3 +1,5 @@
+import type { UpdateEmployeeInput } from "../types/employeeTypes.js";
+
 export const CREATE_EMPLOYEE_QUERY = `
     INSERT INTO employees (
         employee_code,
@@ -40,25 +42,25 @@ export const GET_EMPLOYEE_BY_ID_QUERY = `
 `;
 
 
-export const UPDATE_EMPLOYEE_QUERY = `
-    UPDATE employees
-    SET
-        first_name = COALESCE($1, first_name),
-        last_name = COALESCE($2, last_name),
-        date_of_birth = COALESCE($3, date_of_birth),
-        gender = COALESCE($4, gender),
-        phone = COALESCE($5, phone),
-        address = COALESCE($6, address),
-        email = COALESCE($7, email),
-        profile_picture = COALESCE($8, profile_picture),
-        section_id = COALESCE($9, section_id),
-        position = COALESCE($10, position),
-        employee_type = COALESCE($11, employee_type),
-        date_joined = COALESCE($12, date_joined),
-        updated_at = CURRENT_TIMESTAMP
-    WHERE id = $13
-    RETURNING *;
-`;
+// export const UPDATE_EMPLOYEE_QUERY = `
+//     UPDATE employees
+//     SET
+//         first_name = COALESCE($1, first_name),
+//         last_name = COALESCE($2, last_name),
+//         date_of_birth = COALESCE($3, date_of_birth),
+//         gender = COALESCE($4, gender),
+//         phone = COALESCE($5, phone),
+//         address = COALESCE($6, address),
+//         email = COALESCE($7, email),
+//         profile_picture = COALESCE($8, profile_picture),
+//         section_id = COALESCE($9, section_id),
+//         position = COALESCE($10, position),
+//         employee_type = COALESCE($11, employee_type),
+//         date_joined = COALESCE($12, date_joined),
+//         updated_at = CURRENT_TIMESTAMP
+//     WHERE id = $13
+//     RETURNING *;
+// `;
 
 export const DELETE_EMPLOYEE_QUERY = `
     DELETE FROM employees
@@ -110,3 +112,51 @@ export const GET_EMPLOYEES_WITHOUT_ACCOUNTS_QUERY = `
     WHERE users.id IS NULL
     ORDER BY employees.first_name ASC;
 `;
+
+
+export const buildUpdateEmployeeQuery = (
+    employeeData: UpdateEmployeeInput,
+    id: number
+) => {
+    const allowedFields = [
+        "first_name",
+        "last_name",
+        "date_of_birth",
+        "gender",
+        "phone",
+        "address",
+        "email",
+        "profile_picture",
+        "section_id",
+        "position",
+        "employee_type",
+        "date_joined"
+    ];
+
+    const fields: string[] = [];
+    const values: unknown[] = [];
+
+    for (const field of allowedFields) {
+        if (field in employeeData) {
+            values.push(employeeData[field as keyof UpdateEmployeeInput]);
+            fields.push(`${field} = $${values.length}`);
+        }
+    }
+
+    if (fields.length === 0) {
+        return null;
+    }
+
+    values.push(id);
+
+    const query = `
+        UPDATE employees
+        SET
+            ${fields.join(", ")},
+            updated_at = CURRENT_TIMESTAMP
+        WHERE id = $${values.length}
+        RETURNING *;
+    `;
+
+    return { query, values };
+};
