@@ -19,6 +19,12 @@ import {
 export const createUser = async (
     userData: CreateUserInput
 ): Promise<User> => {
+    if (
+        typeof userData.password !== "string" ||
+        userData.password.length < 8
+    ) {
+        throw new Error("Password must be at least 8 characters.");
+    }
     const passwordHash = await bcrypt.hash(userData.password, 10);
 
     const result = await pool.query<User>(
@@ -90,6 +96,12 @@ export const updateUserPassword = async (
     userId: number,
     newPassword: string
 ): Promise<boolean> => {
+    if (
+        typeof newPassword !== "string" ||
+        newPassword.length < 8
+    ) {
+        throw new Error("Password must be at least 8 characters.");
+    }
     const passwordHash = await bcrypt.hash(newPassword, 10);
 
     const result = await pool.query(
