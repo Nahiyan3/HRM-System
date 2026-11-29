@@ -14,8 +14,18 @@ export const loginController = async (
             data: result
         });
     } catch (error) {
-        res.status(401).json({
-            message: "Invalid email or password."
+        if (
+            error instanceof Error &&
+            error.message === "Invalid email or password"
+        ) {
+            res.status(401).json({
+                message: "Invalid email or password."
+            });
+            return;
+        }
+
+        res.status(500).json({
+            message: "Internal server error."
         });
     }
 };
