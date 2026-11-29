@@ -13,7 +13,7 @@ import {
 } from "../controllers/employeeController.js";
 
 import { validateRequest } from "../middleware/validateRequest.js";
-import { createEmployeeValidation } from "../middleware/employeeValidation.js";
+import { createEmployeeValidation, updateEmployeeValidation } from "../middleware/employeeValidation.js";
 import { authMiddleware } from "../middleware/authMiddleware.js";
 import { roleMiddleware } from "../middleware/roleMiddleware.js";
 import { employeeAccessMiddleware } from "../middleware/employeeAccessMiddleware.js";
@@ -53,6 +53,8 @@ router.get(
 router.put(
     "/:id",
     roleMiddleware("ADMIN"),
+    updateEmployeeValidation,
+    validateRequest,
     updateEmployeeController
 );
 
