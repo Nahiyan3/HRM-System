@@ -19,13 +19,19 @@ export const loginUser = async (loginData: LoginInput) => {
         throw new Error("Invalid email or password");
     }
 
+    const JWT_SECRET = process.env.JWT_SECRET;
+
+    if (!JWT_SECRET) {
+        throw new Error("JWT_SECRET is not configured.");
+    }
+
     const token = jwt.sign(
         {
             userId: user.id,
             role: user.role,
             employeeId: user.employee_id
         },
-        process.env.JWT_SECRET as string,
+        JWT_SECRET,
         {
             expiresIn: "1d"
         }
