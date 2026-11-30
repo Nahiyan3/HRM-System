@@ -1,3 +1,4 @@
+
 import bcrypt from "bcrypt";
 import pool from "../config/db.js";
 import type {
@@ -16,6 +17,8 @@ import {
     UPDATE_USER_PASSWORD_QUERY
 } from "../queries/userQueries.js";
 
+import { AppError } from "../utils/appError.js";
+
 export const createUser = async (
     userData: CreateUserInput
 ): Promise<User> => {
@@ -23,19 +26,41 @@ export const createUser = async (
         typeof userData.password !== "string" ||
         userData.password.length < 8
     ) {
-        throw new Error("Password must be at least 8 characters.");
+        throw new AppError(
+            "Password must be at least 8 characters.",
+            400
+        );
     }
+
     const passwordHash = await bcrypt.hash(userData.password, 10);
 
-    const result = await pool.query<User>(
-        CREATE_USER_QUERY,
-        [
-            userData.email,
-            passwordHash,
-            userData.role,
-            userData.employee_id ?? null
-        ]
-    );
+    let result;
+
+    try {
+        result = await pool.query<User>(
+            CREATE_USER_QUERY,
+            [
+                userData.email,
+                passwordHash,
+                userData.role,
+                userData.employee_id ?? null
+            ]
+        );
+    } catch (error: unknown) {
+        if (
+            typeof error === "object" &&
+            error !== null &&
+            "code" in error &&
+            error.code === "23505"
+        ) {
+            throw new AppError(
+                "An account with this email already exists.",
+                409
+            );
+        }
+
+        throw error;
+    }
 
     return result.rows[0];
 };
@@ -100,8 +125,12 @@ export const updateUserPassword = async (
         typeof newPassword !== "string" ||
         newPassword.length < 8
     ) {
-        throw new Error("Password must be at least 8 characters.");
+        throw new AppError(
+            "Password must be at least 8 characters.",
+            400
+        );
     }
+
     const passwordHash = await bcrypt.hash(newPassword, 10);
 
     const result = await pool.query(
@@ -136,12 +165,13 @@ export const changeOwnPassword = async (
     );
 
     if (!passwordIsCorrect) {
-        throw new Error("Current password is incorrect.");
+        throw new AppError("Current password is incorrect.", 400);
     }
 
     if (currentPassword === newPassword) {
-        throw new Error(
-            "New password must be different from the current password."
+        throw new AppError(
+            "New password must be different from the current password.",
+            400
         );
     }
 
