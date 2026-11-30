@@ -1,38 +1,10 @@
 
-import { useEffect, useState } from "react";
+import useCurrentEmployee from "../hooks/useCurrentEmployee";
 
-import { useAuth } from "../context/AuthContext";
-import { getEmployeeById } from "../services/employeeService";
+import "./MyProfile.css";
 
-import type { Employee } from "../types/employee";
-import "./MyProfile.css"
 const MyProfile = () => {
-    const { user } = useAuth();
-
-    const [employee, setEmployee] = useState<Employee | null>(null);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState("");
-
-    useEffect(() => {
-        const fetchProfile = async () => {
-            if (!user?.employee_id) {
-                setError("Employee information not found.");
-                setLoading(false);
-                return;
-            }
-
-            try {
-                const result = await getEmployeeById(user.employee_id);
-                setEmployee(result);
-            } catch {
-                setError("Failed to load your profile.");
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchProfile();
-    }, [user]);
+    const { employee, loading, error } = useCurrentEmployee();
 
     if (loading) {
         return <p>Loading profile...</p>;

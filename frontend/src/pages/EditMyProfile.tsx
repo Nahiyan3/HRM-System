@@ -2,16 +2,15 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { useAuth } from "../context/AuthContext";
-import {
-    getEmployeeById,
-    updateOwnProfile
-} from "../services/employeeService";
-import "./EditMyProfile.css"
+import useCurrentEmployee from "../hooks/useCurrentEmployee";
+import { updateOwnProfile } from "../services/employeeService";
+
+import "./EditMyProfile.css";
 
 const EditMyProfile = () => {
-    const { user } = useAuth();
     const navigate = useNavigate();
+
+    const { employee, loading, error: fetchError } = useCurrentEmployee();
 
     const [formData, setFormData] = useState({
         phone: "",
@@ -19,35 +18,18 @@ const EditMyProfile = () => {
         profile_picture: ""
     });
 
-    const [loading, setLoading] = useState(true);
     const [message, setMessage] = useState("");
     const [error, setError] = useState("");
 
     useEffect(() => {
-        const fetchProfile = async () => {
-            if (!user?.employee_id) {
-                setError("Employee information not found.");
-                setLoading(false);
-                return;
-            }
-
-            try {
-                const employee = await getEmployeeById(user.employee_id);
-
-                setFormData({
-                    phone: employee.phone || "",
-                    address: employee.address || "",
-                    profile_picture: employee.profile_picture || ""
-                });
-            } catch {
-                setError("Failed to load profile.");
-            } finally {
-                setLoading(false);
-            }
-        };
-
-        fetchProfile();
-    }, [user]);
+        if (employee) {
+            setFormData({
+                phone: employee.phone || "",
+                address: employee.address || "",
+                profile_picture: employee.profile_picture || ""
+            });
+        }
+    }, [employee]);
 
     const handleChange = (
         e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
@@ -85,8 +67,12 @@ const EditMyProfile = () => {
         return <p>Loading profile...</p>;
     }
 
-    if (error && !user?.employee_id) {
-        return <p>{error}</p>;
+    if (fetchError) {
+        return <p>{fetchError}</p>;
+    }
+
+    if (!employee) {
+        return <p>Employee information not found.</p>;
     }
 
     return (
