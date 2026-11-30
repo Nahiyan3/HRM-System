@@ -1,5 +1,6 @@
 
 import { Router } from "express";
+import { param } from "express-validator";
 
 import {
     createUserController,
@@ -10,6 +11,7 @@ import {
 
 import { authMiddleware } from "../middleware/authMiddleware.js";
 import { roleMiddleware } from "../middleware/roleMiddleware.js";
+import { validateRequest } from "../middleware/validateRequest.js";
 
 const router = Router();
 
@@ -36,9 +38,12 @@ router.get(
     getAllEmployeeUsersController
 );
 
+// Admin resets an employee's password.
 router.put(
     "/:id/password",
     roleMiddleware("ADMIN"),
+    param("id").isInt({ min: 1 }),
+    validateRequest,
     resetUserPasswordController
 );
 

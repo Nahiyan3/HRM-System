@@ -5,6 +5,7 @@ import employeeRoutes from "./routes/employeeRoutes.js";
 import sectionRoutes from "./routes/sectionRoutes.js";
 import authRoutes from "./routes/authRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
+import { errorHandler } from "./middleware/errorHandler.js";
 const app = express();
 
 app.use(cors());
@@ -17,7 +18,6 @@ app.use("/api/employees", employeeRoutes);
 app.use("/api/sections", sectionRoutes);
 app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
-
 
 app.get("/api/db-test", async (req: Request, res: Response) => {
     try {
@@ -40,6 +40,7 @@ app.get("/api/db-test", async (req: Request, res: Response) => {
 app.get("/", (req: Request, res: Response) => {
     res.send("HRM System API is running!");
 });
+app.use(errorHandler);
 
 // Start server
 app.listen(PORT, () => {

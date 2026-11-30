@@ -1,5 +1,5 @@
-
 import { Router } from "express";
+import { param } from "express-validator";
 
 import {
     createEmployeeController,
@@ -13,7 +13,10 @@ import {
 } from "../controllers/employeeController.js";
 
 import { validateRequest } from "../middleware/validateRequest.js";
-import { createEmployeeValidation, updateEmployeeValidation } from "../middleware/employeeValidation.js";
+import {
+    createEmployeeValidation,
+    updateEmployeeValidation
+} from "../middleware/employeeValidation.js";
 import { authMiddleware } from "../middleware/authMiddleware.js";
 import { roleMiddleware } from "../middleware/roleMiddleware.js";
 import { employeeAccessMiddleware } from "../middleware/employeeAccessMiddleware.js";
@@ -50,36 +53,39 @@ router.get(
     getEmployeeStatisticsController
 );
 
-router.put(
-    "/:id",
-    roleMiddleware("ADMIN"),
-    updateEmployeeValidation,
-    validateRequest,
-    updateEmployeeController
-);
-
-
-router.delete(
-    "/:id",
-    roleMiddleware("ADMIN"),
-    deleteEmployeeController
-);
-
 router.get(
     "/without-accounts",
     roleMiddleware("ADMIN"),
     getEmployeesWithoutAccountsController
 );
 
+// Update employee.
+router.put(
+    "/:id",
+    roleMiddleware("ADMIN"),
+    param("id").isInt({ min: 1 }),
+    updateEmployeeValidation,
+    validateRequest,
+    updateEmployeeController
+);
+
+// Delete employee.
+router.delete(
+    "/:id",
+    roleMiddleware("ADMIN"),
+    param("id").isInt({ min: 1 }),
+    validateRequest,
+    deleteEmployeeController
+);
 
 // Admins can view any profile.
 // Employees can only view their own profile.
 router.get(
     "/:id",
+    param("id").isInt({ min: 1 }),
+    validateRequest,
     employeeAccessMiddleware,
     getEmployeeByIdController
 );
-
-
 
 export default router;

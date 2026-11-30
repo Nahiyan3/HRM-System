@@ -47,13 +47,6 @@ export const getEmployeeByIdController = async (
     try {
         const id = Number(req.params.id);
 
-        if (!Number.isInteger(id) || id <= 0) {
-            res.status(400).json({
-                message: "Invalid employee ID"
-            });
-            return;
-        }
-
         const employee = await getEmployeeById(id);
 
         if (!employee) {
@@ -84,13 +77,6 @@ export const updateEmployeeController = async (
     try {
         const id = Number(req.params.id);
 
-        if (!Number.isInteger(id) || id <= 0) {
-            res.status(400).json({
-                message: "Invalid employee ID"
-            });
-            return;
-        }
-
         const employee = await updateEmployee(id, req.body);
 
         if (!employee) {
@@ -120,13 +106,6 @@ export const deleteEmployeeController = async (
 ) => {
     try {
         const id = Number(req.params.id);
-
-        if (!Number.isInteger(id) || id <= 0) {
-            res.status(400).json({
-                message: "Invalid employee ID"
-            });
-            return;
-        }
 
         const employee = await deleteEmployee(id);
 

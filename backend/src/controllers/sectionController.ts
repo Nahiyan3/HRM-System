@@ -53,12 +53,6 @@ export const getSectionByIdController = async (
 ) => {
     try {
         const id = Number(req.params.id);
-        if (!Number.isInteger(id) || id <= 0) {
-            res.status(400).json({
-                message: "Invalid section ID."
-            });
-            return;
-        }
 
         const section = await getSectionById(id);
 
@@ -86,12 +80,7 @@ export const updateSectionController = async (
 ) => {
     try {
         const id = Number(req.params.id);
-        if (!Number.isInteger(id) || id <= 0) {
-            res.status(400).json({
-                message: "Invalid section ID."
-            });
-            return;
-        }
+
         const sectionData: UpdateSectionInput = req.body;
 
         const section = await updateSection(id, sectionData);
@@ -120,12 +109,6 @@ export const deleteSectionController = async (
 ) => {
     try {
         const id = Number(req.params.id);
-        if (!Number.isInteger(id) || id <= 0) {
-            res.status(400).json({
-                message: "Invalid section ID."
-            });
-            return;
-        }
 
         const section = await deleteSection(id);
 
