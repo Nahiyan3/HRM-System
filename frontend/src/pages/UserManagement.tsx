@@ -20,7 +20,31 @@ import type {
     EmployeeWithoutAccount
 } from "../types/employee";
 
+import useFilteredSort from "../hooks/useFilteredSort";
+
 import "./UserManagement.css";
+
+// Defines which user fields are searchable
+const getUserSearchText = (user: EmployeeUser) => {
+    return `${user.first_name} ${user.last_name} ${user.email} ${user.employee_code}`;
+};
+
+// Defines how users should be sorted
+const userComparators: Record<
+    string,
+    (a: EmployeeUser, b: EmployeeUser) => number
+> = {
+    name: (a, b) =>
+        `${a.first_name} ${a.last_name}`.localeCompare(
+            `${b.first_name} ${b.last_name}`
+        ),
+
+    employee_code: (a, b) =>
+        a.employee_code.localeCompare(b.employee_code),
+
+    section: (a, b) =>
+        (a.section_name || "").localeCompare(b.section_name || "")
+};
 
 const UserManagement = () => {
     const [formData, setFormData] = useState<CreateUserInput>({
@@ -156,35 +180,14 @@ const UserManagement = () => {
         }
     };
 
-    const filteredUsers = users
-        .filter((user) => {
-            const search = searchTerm.toLowerCase();
-
-            const fullName =
-                `${user.first_name} ${user.last_name}`.toLowerCase();
-
-            return (
-                fullName.includes(search) ||
-                user.email.toLowerCase().includes(search) ||
-                user.employee_code.toLowerCase().includes(search)
-            );
-        })
-        .sort((a, b) => {
-            switch (sortBy) {
-                case "employee_code":
-                    return a.employee_code.localeCompare(b.employee_code);
-
-                case "section":
-                    return (a.section_name || "").localeCompare(
-                        b.section_name || ""
-                    );
-
-                default:
-                    return `${a.first_name} ${a.last_name}`.localeCompare(
-                        `${b.first_name} ${b.last_name}`
-                    );
-            }
-        });
+    // Search and sort users using the shared hook
+    const filteredUsers = useFilteredSort({
+        data: users,
+        searchTerm,
+        getSearchText: getUserSearchText,
+        sortBy,
+        comparators: userComparators
+    });
 
     return (
         <div className="user-management-page">

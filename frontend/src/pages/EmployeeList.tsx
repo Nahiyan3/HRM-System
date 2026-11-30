@@ -1,11 +1,38 @@
+
 import { useEffect, useState } from "react";
 import type { Employee } from "../types/employee";
 import {
     getAllEmployees,
     deleteEmployee
 } from "../services/employeeService";
+import useFilteredSort from "../hooks/useFilteredSort";
 import { Link } from "react-router-dom";
 import "./EmployeeList.css";
+
+// Defines which employee fields are searchable
+const getEmployeeSearchText = (employee: Employee) => {
+    return `${employee.first_name} ${employee.last_name} ${employee.employee_code}`;
+};
+
+// Defines how employees should be sorted
+const employeeComparators: Record<
+    string,
+    (a: Employee, b: Employee) => number
+> = {
+    name: (a, b) =>
+        `${a.first_name} ${a.last_name}`.localeCompare(
+            `${b.first_name} ${b.last_name}`
+        ),
+
+    employee_code: (a, b) =>
+        a.employee_code.localeCompare(b.employee_code),
+
+    position: (a, b) =>
+        (a.position || "").localeCompare(b.position || ""),
+
+    section: (a, b) =>
+        (a.section_name || "").localeCompare(b.section_name || "")
+};
 
 function EmployeeList() {
     const [employees, setEmployees] = useState<Employee[]>([]);
@@ -49,6 +76,7 @@ function EmployeeList() {
                     (employee) => employee.id !== id
                 )
             );
+
             setCurrentPage(1);
 
             alert("Employee deleted successfully!");
@@ -57,6 +85,7 @@ function EmployeeList() {
         }
     };
 
+    // Get unique section names for the dropdown
     const sections = Array.from(
         new Set(
             employees
@@ -65,51 +94,19 @@ function EmployeeList() {
         )
     ).sort();
 
-    const filteredEmployees = employees.filter((employee) => {
-        const search = searchTerm.toLowerCase();
-
-        const fullName =
-            `${employee.first_name} ${employee.last_name}`.toLowerCase();
-
-        const employeeCode =
-            employee.employee_code.toLowerCase();
-
-        const matchesSearch =
-            fullName.includes(search) ||
-            employeeCode.includes(search);
-
-        const matchesSection =
+    // Search, filter by section, and sort employees
+    const sortedEmployees = useFilteredSort({
+        data: employees,
+        searchTerm,
+        getSearchText: getEmployeeSearchText,
+        sortBy,
+        comparators: employeeComparators,
+        filterFn: (employee) =>
             sectionFilter === "" ||
-            employee.section_name === sectionFilter;
-
-        return matchesSearch && matchesSection;
+            employee.section_name === sectionFilter
     });
 
-    const sortedEmployees = [...filteredEmployees].sort((a, b) => {
-        switch (sortBy) {
-            case "employee_code":
-                return a.employee_code.localeCompare(b.employee_code);
-
-            case "name":
-                return `${a.first_name} ${a.last_name}`.localeCompare(
-                    `${b.first_name} ${b.last_name}`
-                );
-
-            case "position":
-                return (a.position || "").localeCompare(
-                    b.position || ""
-                );
-
-            case "section":
-                return (a.section_name || "").localeCompare(
-                    b.section_name || ""
-                );
-
-            default:
-                return 0;
-        }
-    });
-
+    // Pagination
     const totalPages = Math.ceil(
         sortedEmployees.length / employeesPerPage
     );
