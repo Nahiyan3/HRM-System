@@ -1,4 +1,4 @@
-import pool from "../config/db.js";
+
 import type {
     Section,
     CreateSectionInput,
@@ -6,60 +6,38 @@ import type {
 } from "../types/sectionTypes.js";
 
 import {
-    CREATE_SECTION_QUERY,
-    GET_ALL_SECTIONS_QUERY,
-    GET_SECTION_BY_ID_QUERY,
-    UPDATE_SECTION_QUERY,
-    DELETE_SECTION_QUERY
-} from "../queries/sectionQueries.js";
+    createSection as createSectionRepository,
+    getAllSections as getAllSectionsRepository,
+    getSectionById as getSectionByIdRepository,
+    updateSection as updateSectionRepository,
+    deleteSection as deleteSectionRepository
+} from "../repositories/sectionRepository.js";
 
 export const createSection = async (
     sectionData: CreateSectionInput
 ): Promise<Section> => {
-    const result = await pool.query<Section>(
-        CREATE_SECTION_QUERY,
-        [sectionData.name]
-    );
-
-    return result.rows[0];
+    return createSectionRepository(sectionData);
 };
 
 export const getAllSections = async (): Promise<Section[]> => {
-    const result = await pool.query<Section>(GET_ALL_SECTIONS_QUERY);
-
-    return result.rows;
+    return getAllSectionsRepository();
 };
 
 export const getSectionById = async (
     id: number
 ): Promise<Section | null> => {
-    const result = await pool.query<Section>(
-        GET_SECTION_BY_ID_QUERY,
-        [id]
-    );
-
-    return result.rows[0] ?? null;
+    return getSectionByIdRepository(id);
 };
 
 export const updateSection = async (
     id: number,
     sectionData: UpdateSectionInput
 ): Promise<Section | null> => {
-    const result = await pool.query<Section>(
-        UPDATE_SECTION_QUERY,
-        [sectionData.name ?? null, id]
-    );
-
-    return result.rows[0] ?? null;
+    return updateSectionRepository(id, sectionData);
 };
 
 export const deleteSection = async (
     id: number
 ): Promise<Section | null> => {
-    const result = await pool.query<Section>(
-        DELETE_SECTION_QUERY,
-        [id]
-    );
-
-    return result.rows[0] ?? null;
+    return deleteSectionRepository(id);
 };

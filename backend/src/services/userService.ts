@@ -1,6 +1,6 @@
 
 import bcrypt from "bcrypt";
-import pool from "../config/db.js";
+
 import type {
     User,
     CreateUserInput,
@@ -8,14 +8,14 @@ import type {
 } from "../types/userTypes.js";
 
 import {
-    CREATE_USER_QUERY,
-    GET_USER_BY_EMAIL_QUERY,
-    GET_USER_BY_ID_QUERY,
-    GET_EMPLOYEE_BY_ID_QUERY,
-    GET_USER_BY_EMPLOYEE_ID_QUERY,
-    GET_ALL_EMPLOYEE_USERS_QUERY,
-    UPDATE_USER_PASSWORD_QUERY
-} from "../queries/userQueries.js";
+    createUser as createUserRepository,
+    getUserByEmail as getUserByEmailRepository,
+    getUserById as getUserByIdRepository,
+    getEmployeeById as getEmployeeByIdRepository,
+    getUserByEmployeeId as getUserByEmployeeIdRepository,
+    getAllEmployeeUsers as getAllEmployeeUsersRepository,
+    updateUserPassword as updateUserPasswordRepository
+} from "../repositories/userRepository.js";
 
 import { AppError } from "../utils/appError.js";
 
@@ -34,87 +34,40 @@ export const createUser = async (
 
     const passwordHash = await bcrypt.hash(userData.password, 10);
 
-    let result;
-
-    try {
-        result = await pool.query<User>(
-            CREATE_USER_QUERY,
-            [
-                userData.email,
-                passwordHash,
-                userData.role,
-                userData.employee_id ?? null
-            ]
-        );
-    } catch (error: unknown) {
-        if (
-            typeof error === "object" &&
-            error !== null &&
-            "code" in error &&
-            error.code === "23505"
-        ) {
-            throw new AppError(
-                "An account with this email already exists.",
-                409
-            );
-        }
-
-        throw error;
-    }
-
-    return result.rows[0];
+    return createUserRepository(
+        userData.email,
+        passwordHash,
+        userData.role,
+        userData.employee_id ?? null
+    );
 };
 
 export const getUserByEmail = async (
     email: string
 ): Promise<User | null> => {
-    const result = await pool.query<User>(
-        GET_USER_BY_EMAIL_QUERY,
-        [email]
-    );
-
-    return result.rows[0] ?? null;
+    return getUserByEmailRepository(email);
 };
 
 export const getUserById = async (
     id: number
 ): Promise<User | null> => {
-    const result = await pool.query<User>(
-        GET_USER_BY_ID_QUERY,
-        [id]
-    );
-
-    return result.rows[0] ?? null;
+    return getUserByIdRepository(id);
 };
 
 export const getEmployeeById = async (
     employeeId: number
 ): Promise<boolean> => {
-    const result = await pool.query(
-        GET_EMPLOYEE_BY_ID_QUERY,
-        [employeeId]
-    );
-
-    return result.rows.length > 0;
+    return getEmployeeByIdRepository(employeeId);
 };
 
 export const getUserByEmployeeId = async (
     employeeId: number
 ): Promise<User | null> => {
-    const result = await pool.query<User>(
-        GET_USER_BY_EMPLOYEE_ID_QUERY,
-        [employeeId]
-    );
-
-    return result.rows[0] ?? null;
+    return getUserByEmployeeIdRepository(employeeId);
 };
 
 export const getAllEmployeeUsers = async (): Promise<EmployeeUser[]> => {
-    const result = await pool.query<EmployeeUser>(
-        GET_ALL_EMPLOYEE_USERS_QUERY
-    );
-
-    return result.rows;
+    return getAllEmployeeUsersRepository();
 };
 
 export const updateUserPassword = async (
@@ -133,12 +86,7 @@ export const updateUserPassword = async (
 
     const passwordHash = await bcrypt.hash(newPassword, 10);
 
-    const result = await pool.query(
-        UPDATE_USER_PASSWORD_QUERY,
-        [passwordHash, userId]
-    );
-
-    return result.rows.length > 0;
+    return updateUserPasswordRepository(userId, passwordHash);
 };
 
 export const verifyUserPassword = async (
