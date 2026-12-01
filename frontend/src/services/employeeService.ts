@@ -6,54 +6,28 @@ import type {
     EmployeeWithoutAccount
 } from "../types/employee";
 
-const API_URL = `${import.meta.env.VITE_API_URL}/employees`;
-
-const getAuthHeaders = () => {
-    const token = localStorage.getItem("token");
-
-    return {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`
-    };
-};
+import apiClient from "./apiClient";
 
 export const getAllEmployees = async (): Promise<Employee[]> => {
-    const response = await fetch(API_URL, {
-        headers: getAuthHeaders()
-    });
-
-    if (!response.ok) {
-        throw new Error("Failed to fetch employees");
-    }
-
-    return response.json();
+    return apiClient.request<Employee[]>("/employees");
 };
 
 export const createEmployee = async (
     employeeData: CreateEmployeeInput
 ): Promise<void> => {
-    const response = await fetch(API_URL, {
+    await apiClient.request("/employees", {
         method: "POST",
-        headers: getAuthHeaders(),
         body: JSON.stringify(employeeData)
     });
-
-    if (!response.ok) {
-        throw new Error("Failed to create employee");
-    }
 };
 
-export const getEmployeeById = async (id: number): Promise<Employee> => {
-    const response = await fetch(`${API_URL}/${id}`, {
-        headers: getAuthHeaders()
-    });
-
-    if (!response.ok) {
-        throw new Error("Failed to fetch employee");
-    }
-
-    const result: { message: string; data: Employee } =
-        await response.json();
+export const getEmployeeById = async (
+    id: number
+): Promise<Employee> => {
+    const result = await apiClient.request<{
+        message: string;
+        data: Employee;
+    }>(`/employees/${id}`);
 
     return result.data;
 };
@@ -62,26 +36,16 @@ export const updateEmployee = async (
     id: number,
     employeeData: UpdateEmployeeInput
 ): Promise<void> => {
-    const response = await fetch(`${API_URL}/${id}`, {
+    await apiClient.request(`/employees/${id}`, {
         method: "PUT",
-        headers: getAuthHeaders(),
         body: JSON.stringify(employeeData)
     });
-
-    if (!response.ok) {
-        throw new Error("Failed to update employee");
-    }
 };
 
 export const deleteEmployee = async (id: number): Promise<void> => {
-    const response = await fetch(`${API_URL}/${id}`, {
-        method: "DELETE",
-        headers: getAuthHeaders()
+    await apiClient.request(`/employees/${id}`, {
+        method: "DELETE"
     });
-
-    if (!response.ok) {
-        throw new Error("Failed to delete employee");
-    }
 };
 
 export const updateOwnProfile = async (
@@ -91,16 +55,10 @@ export const updateOwnProfile = async (
         profile_picture: string | null;
     }
 ): Promise<void> => {
-    const response = await fetch(`${API_URL}/my-profile`, {
+    await apiClient.request("/employees/my-profile", {
         method: "PUT",
-        headers: getAuthHeaders(),
         body: JSON.stringify(profileData)
     });
-
-    if (!response.ok) {
-        const result = await response.json();
-        throw new Error(result.message || "Failed to update profile");
-    }
 };
 
 export interface EmployeeStatistics {
@@ -113,33 +71,19 @@ export interface EmployeeStatistics {
 }
 
 export const getEmployeeStatistics = async (): Promise<EmployeeStatistics> => {
-    const response = await fetch(`${API_URL}/statistics`, {
-        method: "GET",
-        headers: getAuthHeaders()
-    });
-
-    const result = await response.json();
-
-    if (!response.ok) {
-        throw new Error(result.message || "Failed to fetch employee statistics");
-    }
+    const result = await apiClient.request<{
+        message: string;
+        data: EmployeeStatistics;
+    }>("/employees/statistics");
 
     return result.data;
 };
 
 export const getEmployeesWithoutAccounts = async (): Promise<EmployeeWithoutAccount[]> => {
-    const response = await fetch(`${API_URL}/without-accounts`, {
-        method: "GET",
-        headers: getAuthHeaders()
-    });
-
-    const result = await response.json();
-
-    if (!response.ok) {
-        throw new Error(
-            result.message || "Failed to fetch employees without accounts"
-        );
-    }
+    const result = await apiClient.request<{
+        message: string;
+        data: EmployeeWithoutAccount[];
+    }>("/employees/without-accounts");
 
     return result.data;
 };
