@@ -1,7 +1,7 @@
 
 import { useState } from "react";
 import type { ChangeEvent, FormEvent } from "react";
-
+import { Link } from "react-router-dom";
 import type { CreateEmployeeInput } from "../types/employee";
 import type { Section } from "../types/section";
 
@@ -156,12 +156,12 @@ const EmployeeForm = ({
                         </button>
 
                         {cancelUrl && (
-                            <a
-                                href={cancelUrl}
+                            <Link
+                                to={cancelUrl}
                                 className="edit-employee-cancel"
                             >
                                 Cancel
-                            </a>
+                            </Link>
                         )}
                     </div>
 
