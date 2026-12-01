@@ -8,7 +8,12 @@ import type {
 import apiClient from "./apiClient";
 
 export const getAllSections = async (): Promise<Section[]> => {
-    return apiClient.request<Section[]>("/sections");
+    const result = await apiClient.request<{
+        message: string;
+        data: Section[];
+    }>("/sections");
+
+    return result.data;
 };
 
 export const createSection = async (

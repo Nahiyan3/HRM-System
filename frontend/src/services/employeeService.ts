@@ -9,9 +9,13 @@ import type {
 import apiClient from "./apiClient";
 
 export const getAllEmployees = async (): Promise<Employee[]> => {
-    return apiClient.request<Employee[]>("/employees");
-};
+    const result = await apiClient.request<{
+        message: string;
+        data: Employee[];
+    }>("/employees");
 
+    return result.data;
+};
 export const createEmployee = async (
     employeeData: CreateEmployeeInput
 ): Promise<void> => {

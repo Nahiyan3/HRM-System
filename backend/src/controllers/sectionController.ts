@@ -34,7 +34,10 @@ export const getAllSectionsController = async (
 ) => {
     const sections = await getAllSections();
 
-    res.status(200).json(sections);
+    res.status(200).json({
+        message: "Sections retrieved successfully!",
+        data: sections
+    });
 };
 
 export const getSectionByIdController = async (

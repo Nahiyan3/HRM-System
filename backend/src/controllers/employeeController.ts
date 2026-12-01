@@ -31,7 +31,10 @@ export const getAllEmployeesController = async (
 ) => {
     const employees = await getAllEmployees();
 
-    res.status(200).json(employees);
+    res.status(200).json({
+        message: "Employees retrieved successfully!",
+        data: employees
+    });
 };
 
 export const getEmployeeByIdController = async (
